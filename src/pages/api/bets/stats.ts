@@ -1,7 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import type { TBet, TCryptoCurrency } from "@/types/bet";
+import { randomDelay } from "@/utils/delay";
 
-export default function handler(req: NextApiRequest, res: NextApiResponse) {
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -29,6 +30,8 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     if (net > biggestWin) biggestWin = net;
     if (net < biggestLoss) biggestLoss = net;
   }
+
+  await randomDelay();
 
   return res.status(200).json({
     totalBets: bets.length,

@@ -1,16 +1,20 @@
 import Card from "@/ui/Card";
+import Skeleton from "@/ui/Skeleton";
 import { cn } from "@/utils/tw";
 import { useGame } from "@/data-management/context/GameContext";
 import useBetHistory from "@/hooks/useBetHistory";
 
 const Statistics = function Statistics() {
-  const { activeCurrency } = useGame();
-  const { statistics, gridItems } = useBetHistory();
+  const { isAutoBetting, activeCurrency } = useGame();
+  const { statistics, gridItems, isStatsLoading, isStatsRefetching } =
+    useBetHistory();
+
+  if (isStatsLoading) return <StatisticsSkeleton />;
 
   const profitLoss = statistics?.profitLoss?.[activeCurrency] ?? 0;
 
   return (
-    <Card>
+    <Card refetching={isStatsRefetching || isAutoBetting}>
       <div className="flex flex-col gap-4">
         <h3 className="text-sm font-bold uppercase tracking-wider">
           Statistics
@@ -46,3 +50,19 @@ const Statistics = function Statistics() {
 };
 
 export default Statistics;
+
+export const StatisticsSkeleton = function StatisticsSkeleton() {
+  return (
+    <Card>
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-5 w-20" />
+        <div className="grid grid-cols-2 gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full" />
+          ))}
+        </div>
+        <Skeleton className="h-20 w-full" />
+      </div>
+    </Card>
+  );
+};

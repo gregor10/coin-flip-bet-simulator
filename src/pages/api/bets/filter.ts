@@ -1,8 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { randomDelay } from "@/utils/delay";
 
 const HISTORY_DISPLAY_LIMIT = 20;
 
-export default function handler(req: NextApiRequest, res: NextApiResponse) {
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -43,6 +44,8 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       );
     }
   }
+
+  await randomDelay();
 
   return res.status(200).json({
     bets: filtered.slice(0, HISTORY_DISPLAY_LIMIT),

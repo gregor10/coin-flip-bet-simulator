@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { CoinSide } from "@/types/coin";
+import { randomDelay } from "@/utils/delay";
 
 const VALID_SIDES = Object.values(CoinSide) as string[];
 
@@ -25,8 +26,7 @@ export default async function handler(
     return res.status(400).json({ error: "Invalid coin side" });
   }
 
-  const responseTime = Math.floor(Math.random() * 2700) + 300;
-  await new Promise((resolve) => setTimeout(resolve, responseTime));
+  await randomDelay();
 
   const resultSide = Math.random() >= 0.5 ? CoinSide.HEADS : CoinSide.TAILS;
   const isWin = resultSide === side;

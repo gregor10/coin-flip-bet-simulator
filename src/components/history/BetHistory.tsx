@@ -1,17 +1,23 @@
 import Card from "@/ui/Card";
 import Input from "@/ui/Input";
+import Skeleton from "@/ui/Skeleton";
 import Table, { type TColumn } from "@/ui/Table";
 import { currencyColors } from "@/utils/currencies";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { cn } from "@/utils/tw";
 import useBetHistory from "@/hooks/useBetHistory";
+import { useGame } from "@/data-management/context/GameContext";
 import type { TBet } from "@/types/bet";
 
 const BetHistory = function BetHistory() {
-  const { bets, search, setSearch } = useBetHistory();
+  const { isAutoBetting } = useGame();
+  const { bets, search, setSearch, isHistoryLoading, isHistoryRefetching } =
+    useBetHistory();
+
+  if (isHistoryLoading) return <BetHistorySkeleton />;
 
   return (
-    <Card>
+    <Card refetching={isHistoryRefetching || isAutoBetting}>
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-bold uppercase tracking-wider shrink-0">
@@ -51,6 +57,24 @@ const BetHistory = function BetHistory() {
 };
 
 export default BetHistory;
+
+export const BetHistorySkeleton = function BetHistorySkeleton() {
+  return (
+    <Card>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-8 w-48" />
+        </div>
+        <div className="flex flex-col gap-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-10 w-full" />
+          ))}
+        </div>
+      </div>
+    </Card>
+  );
+};
 
 function formatTime(timestamp: string) {
   return new Date(timestamp).toLocaleString([], {

@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   fetchBetHistory,
   fetchBetStats,
 } from "@/data-management/apis/betHistory";
 import useDebounce from "@/hooks/useDebounce";
 import type { TBetHistoryFilters } from "@/types/bet";
+
+const STALE_TIME = 5 * 60_000;
 
 const useBetHistory = function useBetHistory() {
   const [search, setSearch] = useState("");
@@ -15,14 +17,25 @@ const useBetHistory = function useBetHistory() {
     ? { search: debouncedSearch }
     : undefined;
 
-  const { data: historyData } = useQuery({
+  const {
+    data: historyData,
+    isLoading: isHistoryLoading,
+    isRefetching: isHistoryRefetching,
+  } = useQuery({
     queryKey: ["betHistory", filters],
     queryFn: () => fetchBetHistory(filters),
+    placeholderData: keepPreviousData,
+    staleTime: STALE_TIME,
   });
 
-  const { data: statistics } = useQuery({
+  const {
+    data: statistics,
+    isLoading: isStatsLoading,
+    isRefetching: isStatsRefetching,
+  } = useQuery({
     queryKey: ["betStats"],
     queryFn: fetchBetStats,
+    staleTime: STALE_TIME,
   });
 
   const bets = historyData?.bets ?? [];
@@ -65,6 +78,10 @@ const useBetHistory = function useBetHistory() {
     setSearch,
     statistics,
     gridItems,
+    isHistoryLoading,
+    isHistoryRefetching,
+    isStatsLoading,
+    isStatsRefetching,
   };
 };
 
