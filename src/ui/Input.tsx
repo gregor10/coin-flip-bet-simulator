@@ -12,7 +12,7 @@ const Input = function Input(props: TInputProps) {
     >
       <input
         className={cn(
-          "w-full bg-transparent text-sm font-semibold outline-none placeholder:text-text-muted",
+          "w-full bg-transparent text-base md:text-sm font-semibold outline-none placeholder:text-text-muted",
           "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
           className,
         )}
